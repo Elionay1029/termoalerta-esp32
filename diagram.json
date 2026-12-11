@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "author": "TermoAlerta ESP32",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-esp32-devkit-v1", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-potentiometer", "id": "pot", "top": 36, "left": -173, "attrs": { "value": "410" } },
+    { "type": "wokwi-led", "id": "status", "top": 32, "left": 166, "attrs": { "color": "red", "label": "ALERTA" } },
+    { "type": "wokwi-resistor", "id": "r1", "top": 108, "left": 114, "attrs": { "value": "220" } }
+  ],
+  "connections": [
+    ["pot:SIG", "esp:D34", "green", []],
+    ["pot:VCC", "esp:3V3", "red", []],
+    ["pot:GND", "esp:GND.1", "black", []],
+    ["esp:D23", "r1:1", "orange", []],
+    ["r1:2", "status:A", "orange", []],
+    ["status:C", "esp:GND.2", "black", []]
+  ],
+  "dependencies": {}
+}
