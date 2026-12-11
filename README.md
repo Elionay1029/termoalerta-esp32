@@ -1,2 +1,59 @@
-# termoalerta-esp32
-Firmware em C++ para ESP32 com alarme de temperatura, histerese e diagrama Wokwi.
+# TermoAlerta ESP32
+
+Um monitor térmico didático em C++ para ESP32. No Wokwi, um potenciômetro representa a temperatura de um ambiente fictício: gire o controle, veja o LED reagir e acompanhe a mudança no monitor serial.
+
+> Simulação de 15 a 50 °C. O potenciômetro não mede temperatura de verdade. Este projeto não é um dispositivo de segurança ou um sensor calibrado.
+
+## O que o projeto demonstra
+
+- **Firmware:** aquisição no ADC de 12 bits a cada 500 ms, sem bloquear o `loop()` com `delay()`.
+- **Histerese:** o LED acende em 35 °C ou mais. Uma vez aceso, só apaga em 32 °C ou menos. Isso evita alternância rápida perto do limiar.
+- **Teste sem placa:** o mesmo `setup()`/`loop()` do firmware roda com um adaptador mínimo de Arduino para verificar entradas, saídas, eventos seriais e temporização.
+
+## Demonstração no Wokwi
+
+1. Abra um novo [projeto ESP32 Arduino no Wokwi](https://wokwi.com/projects/new/esp32). Substitua o conteúdo de `sketch.ino` e `diagram.json` pelos arquivos deste repositório.
+2. Adicione o arquivo `thermal_policy.h` no editor com o conteúdo daqui. Não é necessário incluir os arquivos de teste no simulador.
+3. Inicie a simulação, abra o monitor serial e gire o potenciômetro: suba até 36 °C, volte a 34 °C e, por último, desça a 31 °C. O LED deve acender, permanecer aceso e apagar, nessa ordem.
+
+| Leitura simulada | LED | Motivo |
+|---|---|---|
+| 31 °C ao iniciar | Apagado | Estado inicial normal |
+| 36 °C | Aceso | Cruzou o limiar de entrada |
+| 34 °C após 36 °C | Aceso | Está na faixa de retenção |
+| 31 °C | Apagado | Abaixo do limiar de saída |
+| 34 °C após 31 °C | Apagado | Ainda não atingiu o limiar de entrada |
+
+### Ligações da simulação
+
+| Componente | Ligação |
+|---|---|
+| Potenciômetro `SIG` | GPIO 34 |
+| Potenciômetro `VCC` / `GND` | 3,3 V / GND |
+| GPIO 23 | Resistor de 220 Ω → ânodo do LED |
+| Cátodo do LED | GND |
+
+O monitor serial usa 115200 baud e emite CSV sem cabeçalho: `tempo_ms,adc,temp_c,estado,evento`. Exemplo sintético:
+
+~~~csv
+0,1700,29.5,NORMAL,inicio
+500,2500,36.4,ALERTA,mudanca
+1000,2150,33.4,ALERTA,amostra
+1500,1900,31.2,NORMAL,mudanca
+~~~
+
+## Testes locais
+
+Com `g++` (ou outro compilador C++ compatível), Python 3 e shell POSIX:
+
+~~~bash
+sh tests/run.sh
+~~~
+
+A suíte compila o próprio sketch com avisos tratados como erros e verifica os dois limiares, retenção de estado, saturação/monotonicidade do ADC, LED, serial, intervalo de amostragem e comportamento quando `millis()` transborda. Também valida a sintaxe JSON do circuito. A compilação hospedeira não substitui o teste com o núcleo Arduino-ESP32 nem com hardware.
+
+## Como explicar em uma entrevista
+
+O ADC fornece um número de 0 a 4095. O firmware mapeia esse número para décimos de grau na escala simulada. A regra térmica fica separada da placa: com um sensor real, troco a origem da temperatura, mas reaproveito a histerese e a suíte de testes. Usar dois limiares, em vez de um, evita que o LED pisque quando a leitura oscila perto de 35 °C.
+
+Referência: [potenciômetro do Wokwi](https://docs.wokwi.com/parts/wokwi-potentiometer).
