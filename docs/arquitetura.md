@@ -9,13 +9,16 @@ flowchart LR
     C --> D["ThermalPolicy — histerese"]
     D --> E["LED — GPIO 23"]
     D --> F["Log serial CSV — 115200 baud"]
+    C --> H["SampleWindow — agregação de 10 tentativas"]
+    D --> H
+    H --> F
     G["millis() — intervalo mínimo de 500 ms"] --> B
 ```
 
 A política guarda o estado anterior: entra em alerta a partir de 35 °C e retorna ao normal em 32 °C ou menos. Na faixa entre esses limites, mantém o estado anterior.
 
-- `sketch.ino`: configura os pinos, controla a cadência e publica LED/log serial.
-- `thermal_policy.h`: conversão do ADC e regra independente do ambiente Arduino.
+- `sketch.ino`: configura os pinos, controla a cadência e publica LED/log serial e resumo agregado; entradas fora do intervalo contam somente como inválidas.
+- `thermal_policy.h`: conversão do ADC, histerese e janela de estatísticas independente do ambiente Arduino.
 - `diagram.json`: ligações do circuito simulado.
 - `tests/host/`: adaptador Arduino e verificação do firmware sem placa física.
 
