@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="480" viewBox="0 0 960 480" role="img" aria-labelledby="title desc">
+  <title id="title">TermoAlerta ESP32: demonstração da histerese</title>
+  <desc id="desc">Cinco amostras simuladas: 29,5 graus normal, 36,4 alerta, 33,4 alerta, 31,2 normal e 33,4 normal. Ligue a 35 graus ou mais e desligue a 32 graus ou menos.</desc>
+  <rect width="960" height="480" rx="20" fill="#101c2d"/>
+  <g font-family="DejaVu Sans, Arial, sans-serif">
+    <text x="40" y="42" fill="#f8fafc" font-size="27" font-weight="700">TermoAlerta · Histerese em ação</text>
+    <text x="40" y="70" fill="#b8c8d9" font-size="15">Amostras fictícias do teste do sketch · intervalo de 500 ms</text>
+    <rect x="132" y="157" width="732" height="57" fill="#263950"/>
+    <g fill="#b8c8d9" font-size="12" text-anchor="end">
+      <text x="118" y="104">38 °C</text><text x="118" y="161">35 °C</text>
+      <text x="118" y="218">32 °C</text><text x="118" y="294">28 °C</text>
+    </g>
+    <g fill="none" stroke="#4a5d72" stroke-width="1">
+      <path d="M132 100H864M132 290H864M132 100V290"/>
+      <path d="M132 290V298M315 290V298M498 290V298M681 290V298M864 290V298"/>
+    </g>
+    <path d="M132 157H864" stroke="#ffb454" stroke-width="2" stroke-dasharray="7 5"/>
+    <path d="M132 214H864" stroke="#7de2ba" stroke-width="2" stroke-dasharray="7 5"/>
+    <g font-size="13" font-weight="700">
+      <rect x="565" y="138" width="299" height="18" rx="4" fill="#101c2d"/>
+      <text x="854" y="152" fill="#ffb454" text-anchor="end">ENTRA EM ALERTA · ≥35 °C</text>
+      <text x="350" y="231" fill="#7de2ba">SAI DO ALERTA · ≤32 °C</text>
+      <text x="680" y="178" fill="#b8c8d9" text-anchor="middle" font-weight="400">Faixa de retenção</text>
+    </g>
+    <polyline points="132,261.5 315,130.4 498,187.4 681,229.2 864,187.4" fill="none" stroke="#b5d1ef" stroke-width="3" stroke-linejoin="round"/>
+    <g stroke="#101c2d" stroke-width="3">
+      <circle cx="132" cy="261.5" r="8" fill="#7de2ba"/>
+      <circle cx="315" cy="130.4" r="8" fill="#ffb454"/>
+      <circle cx="498" cy="187.4" r="8" fill="#ffb454"/>
+      <circle cx="681" cy="229.2" r="8" fill="#7de2ba"/>
+      <circle cx="864" cy="187.4" r="8" fill="#7de2ba"/>
+    </g>
+    <g fill="#f8fafc" font-size="14" font-weight="700" text-anchor="middle">
+      <text x="132" y="248">29,5</text><text x="315" y="115">36,4</text><text x="498" y="174">33,4</text>
+      <text x="681" y="250">31,2</text><text x="864" y="174">33,4</text>
+    </g>
+    <g fill="#b8c8d9" font-size="12" text-anchor="middle">
+      <text x="132" y="316">0 ms</text><text x="315" y="316">500 ms</text><text x="498" y="316">1000 ms</text>
+      <text x="681" y="316">1500 ms</text><text x="864" y="316">2000 ms</text>
+    </g>
+    <g text-anchor="middle" font-size="13" font-weight="700">
+      <g fill="#173d35" stroke="#7de2ba"><rect x="70" y="334" width="124" height="36" rx="9"/><rect x="619" y="334" width="124" height="36" rx="9"/><rect x="802" y="334" width="124" height="36" rx="9"/></g>
+      <g fill="#4a301d" stroke="#ffb454"><rect x="253" y="334" width="124" height="36" rx="9"/><rect x="436" y="334" width="124" height="36" rx="9"/></g>
+      <g fill="#9cf0cf"><text x="132" y="357">LED APAGADO</text><text x="681" y="357">LED APAGADO</text><text x="864" y="357">LED APAGADO</text></g>
+      <g fill="#ffd699"><text x="315" y="357">LED ACESO</text><text x="498" y="357">LED ACESO</text></g>
+    </g>
+    <rect x="40" y="390" width="880" height="66" rx="12" fill="#182b43"/>
+    <text x="58" y="416" fill="#e8f0fb" font-size="16" font-weight="700">O mesmo 33,4 °C, dois estados possíveis</text>
+    <text x="58" y="439" fill="#b8c8d9" font-size="14">O estado anterior é preservado entre os limiares. Simulação didática, não medição real.</text>
+  </g>
+</svg>
