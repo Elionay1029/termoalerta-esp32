@@ -8,13 +8,14 @@ Um monitor térmico didático em C++ para ESP32. No Wokwi, um potenciômetro rep
 
 - **Firmware:** aquisição no ADC de 12 bits a cada 500 ms, sem bloquear o `loop()` com `delay()`.
 - **Histerese:** o LED acende em 35 °C ou mais. Uma vez aceso, só apaga em 32 °C ou menos. Isso evita alternância rápida perto do limiar.
+- **Leitura inválida:** valores do ADC fora de 0–4095 não são tratados como temperatura; o ensaio mantém o último estado válido do LED e registra o erro no serial.
 - **Teste sem placa:** o mesmo `setup()`/`loop()` do firmware roda com um adaptador mínimo de Arduino para verificar entradas, saídas, eventos seriais e temporização.
 
 ## Demonstração no Wokwi
 
 ![Cinco amostras simuladas: LED acende a partir de 35 °C e apaga em 32 °C ou menos; a 33,4 °C mantém o estado anterior.](docs/histerese.svg)
 
-A imagem ilustra as cinco primeiras leituras do teste hospedeiro automatizado (ADC e temperatura simulados), sem representar medições ou captura do Wokwi.
+A imagem ilustra as cinco primeiras leituras válidas do teste hospedeiro automatizado (ADC e temperatura simulados), sem representar medições ou captura do Wokwi.
 
 1. Abra um novo [projeto ESP32 Arduino no Wokwi](https://wokwi.com/projects/new/esp32). Substitua o conteúdo de `sketch.ino` e `diagram.json` pelos arquivos deste repositório.
 2. Adicione o arquivo `thermal_policy.h` no editor com o conteúdo daqui. Não é necessário incluir os arquivos de teste no simulador.
@@ -46,6 +47,8 @@ O monitor serial usa 115200 baud e emite CSV sem cabeçalho: `tempo_ms,adc,temp_
 1500,1900,31.2,NORMAL,mudanca
 ~~~
 
+Se o ADC retornar um valor fora do intervalo, o CSV mantém a temperatura vazia e registra `leitura_invalida`. Antes da primeira leitura válida, o estado é `INDEFINIDO` (LED inicialmente apagado); depois, conserva o último estado válido sem fingir que a temperatura foi medida. A cadência de 500 ms continua. Isso é um comportamento didático, não diagnóstico de falha física nem garantia de segurança.
+
 ## Testes locais
 
 Com `g++` (ou outro compilador C++ compatível), Python 3 e shell POSIX:
@@ -54,7 +57,7 @@ Com `g++` (ou outro compilador C++ compatível), Python 3 e shell POSIX:
 sh tests/run.sh
 ~~~
 
-A suíte compila o próprio sketch com avisos tratados como erros e verifica os dois limiares, retenção de estado, saturação/monotonicidade do ADC, LED, serial, intervalo de amostragem e comportamento quando `millis()` transborda. Verifica também o conteúdo completo do CSV, incluindo as cinco amostras ilustradas acima, e as transições do LED nos limites exatos de 35 °C e 32 °C, além da sintaxe JSON do circuito. A compilação hospedeira não substitui o teste com o núcleo Arduino-ESP32 nem com hardware.
+A suíte compila o próprio sketch com avisos tratados como erros e verifica os dois limiares, retenção de estado, saturação/monotonicidade do ADC, LED, serial, intervalo de amostragem e comportamento quando `millis()` transborda. Verifica também o conteúdo completo do CSV, incluindo as cinco amostras ilustradas acima, e as transições do LED nos limites exatos de 35 °C e 32 °C, além de leituras inválidas no início e durante o alerta, recuperação e sintaxe JSON do circuito. A compilação hospedeira não substitui o teste com o núcleo Arduino-ESP32 nem com hardware.
 
 ## Como explicar em uma entrevista
 
