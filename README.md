@@ -12,6 +12,10 @@ Um monitor térmico didático em C++ para ESP32. No Wokwi, um potenciômetro rep
 
 ## Demonstração no Wokwi
 
+![Cinco amostras simuladas: LED acende a partir de 35 °C e apaga em 32 °C ou menos; a 33,4 °C mantém o estado anterior.](docs/histerese.svg)
+
+A imagem ilustra as cinco primeiras leituras do teste hospedeiro automatizado (ADC e temperatura simulados), sem representar medições ou captura do Wokwi.
+
 1. Abra um novo [projeto ESP32 Arduino no Wokwi](https://wokwi.com/projects/new/esp32). Substitua o conteúdo de `sketch.ino` e `diagram.json` pelos arquivos deste repositório.
 2. Adicione o arquivo `thermal_policy.h` no editor com o conteúdo daqui. Não é necessário incluir os arquivos de teste no simulador.
 3. Inicie a simulação, abra o monitor serial e gire o potenciômetro: suba até 36 °C, volte a 34 °C e, por último, desça a 31 °C. O LED deve acender, permanecer aceso e apagar, nessa ordem.
@@ -50,7 +54,7 @@ Com `g++` (ou outro compilador C++ compatível), Python 3 e shell POSIX:
 sh tests/run.sh
 ~~~
 
-A suíte compila o próprio sketch com avisos tratados como erros e verifica os dois limiares, retenção de estado, saturação/monotonicidade do ADC, LED, serial, intervalo de amostragem e comportamento quando `millis()` transborda. Também valida a sintaxe JSON do circuito. A compilação hospedeira não substitui o teste com o núcleo Arduino-ESP32 nem com hardware.
+A suíte compila o próprio sketch com avisos tratados como erros e verifica os dois limiares, retenção de estado, saturação/monotonicidade do ADC, LED, serial, intervalo de amostragem e comportamento quando `millis()` transborda. Verifica também o conteúdo completo do CSV, incluindo as cinco amostras ilustradas acima, e as transições do LED nos limites exatos de 35 °C e 32 °C, além da sintaxe JSON do circuito. A compilação hospedeira não substitui o teste com o núcleo Arduino-ESP32 nem com hardware.
 
 ## Como explicar em uma entrevista
 
