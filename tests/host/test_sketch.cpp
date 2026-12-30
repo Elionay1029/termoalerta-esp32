@@ -77,11 +77,17 @@ int main() {
 
   setup();
   assert(sensorMode == INPUT && ledMode == OUTPUT && led == LOW);
+  // A failed first read does not invent a temperature or skip the sample interval.
+  sample(ULONG_MAX - 499, -1, LOW,
+         std::to_string(ULONG_MAX - 499) + ",-1,,INDEFINIDO,leitura_invalida");
+  clockMs = ULONG_MAX - 1;
+  loop();
+  assert(readCount == 1 && led == LOW);
   sample(0, 1700, LOW, "0,1700,29.5,NORMAL,inicio");
   clockMs = 499;
   inputAdc = 4095;
   loop();
-  assert(readCount == 1 && led == LOW);
+  assert(readCount == 2 && led == LOW);
   sample(500, 2500, HIGH, "500,2500,36.4,ALERTA,mudanca");
   sample(1000, 2150, HIGH, "1000,2150,33.4,ALERTA,amostra");
   sample(1500, 1900, LOW, "1500,1900,31.2,NORMAL,mudanca");
@@ -90,7 +96,7 @@ int main() {
          std::to_string(ULONG_MAX - 199) + ",4095,50.0,ALERTA,mudanca");
   clockMs = 299;
   loop();
-  assert(readCount == 6 && led == HIGH);
+  assert(readCount == 7 && led == HIGH);
   sample(300, 0, LOW, "300,0,15.0,NORMAL,mudanca");
 
   // Limites exatos através do firmware real (ADC -> temperatura -> LED -> CSV).
@@ -101,5 +107,17 @@ int main() {
   sample(2800, 1984, LOW, "2800,1984,32.0,NORMAL,mudanca");
   sample(3300, 1995, LOW, "3300,1995,32.1,NORMAL,amostra");
 
-  std::puts("OK: conversao ADC, histerese, setup/loop, LED, log, cadencia, rollover, CSV exato e limiares no sketch.");
+  // Invalid ADC samples are diagnostics, not valid extreme temperatures.
+  sample(3800, -1, LOW, "3800,-1,,NORMAL,leitura_invalida");
+  sample(4300, 2500, HIGH, "4300,2500,36.4,ALERTA,mudanca");
+  sample(4800, -1, HIGH, "4800,-1,,ALERTA,leitura_invalida");
+  const int afterInvalid = readCount;
+  clockMs = 5299;
+  loop();
+  assert(readCount == afterInvalid && led == HIGH);
+  sample(5300, 4096, HIGH, "5300,4096,,ALERTA,leitura_invalida");
+  sample(5800, 2150, HIGH, "5800,2150,33.4,ALERTA,amostra");
+  sample(6300, 1900, LOW, "6300,1900,31.2,NORMAL,mudanca");
+
+  std::puts("OK: conversao ADC, histerese, setup/loop, LED, log, cadencia, rollover, CSV exato, limiares e tratamento de leituras invalidas no sketch.");
 }
