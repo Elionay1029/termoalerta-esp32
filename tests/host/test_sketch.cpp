@@ -48,14 +48,14 @@ int SerialStub::printf(const char* format, ...) {
 }
 
 static void sample(unsigned long timestamp, int adc, int expectedLed,
-                   const char* expectedSuffix) {
+                   const std::string& expectedLine) {
   clockMs = timestamp;
   inputAdc = adc;
   const auto before = readCount;
   loop();
   assert(readCount == before + 1);
   assert(led == expectedLed);
-  assert(lastLine.find(expectedSuffix) != std::string::npos);
+  assert(lastLine == expectedLine + "\n");
 }
 
 int main() {
@@ -77,20 +77,29 @@ int main() {
 
   setup();
   assert(sensorMode == INPUT && ledMode == OUTPUT && led == LOW);
-  sample(0, 1700, LOW, ",NORMAL,inicio");
+  sample(0, 1700, LOW, "0,1700,29.5,NORMAL,inicio");
   clockMs = 499;
   inputAdc = 4095;
   loop();
   assert(readCount == 1 && led == LOW);
-  sample(500, 2500, HIGH, ",ALERTA,mudanca");
-  sample(1000, 2150, HIGH, ",ALERTA,amostra");
-  sample(1500, 1900, LOW, ",NORMAL,mudanca");
-  sample(2000, 2150, LOW, ",NORMAL,amostra");
-  sample(ULONG_MAX - 199, 4095, HIGH, ",ALERTA,mudanca");
+  sample(500, 2500, HIGH, "500,2500,36.4,ALERTA,mudanca");
+  sample(1000, 2150, HIGH, "1000,2150,33.4,ALERTA,amostra");
+  sample(1500, 1900, LOW, "1500,1900,31.2,NORMAL,mudanca");
+  sample(2000, 2150, LOW, "2000,2150,33.4,NORMAL,amostra");
+  sample(ULONG_MAX - 199, 4095, HIGH,
+         std::to_string(ULONG_MAX - 199) + ",4095,50.0,ALERTA,mudanca");
   clockMs = 299;
   loop();
   assert(readCount == 6 && led == HIGH);
-  sample(300, 0, LOW, ",NORMAL,mudanca");
+  sample(300, 0, LOW, "300,0,15.0,NORMAL,mudanca");
 
-  std::puts("OK: conversao ADC, histerese, setup/loop, LED, log, cadencia e rollover.");
+  // Limites exatos através do firmware real (ADC -> temperatura -> LED -> CSV).
+  sample(800, 2323, LOW, "800,2323,34.9,NORMAL,amostra");
+  sample(1300, 2335, HIGH, "1300,2335,35.0,ALERTA,mudanca");
+  sample(1800, 2323, HIGH, "1800,2323,34.9,ALERTA,amostra");
+  sample(2300, 1995, HIGH, "2300,1995,32.1,ALERTA,amostra");
+  sample(2800, 1984, LOW, "2800,1984,32.0,NORMAL,mudanca");
+  sample(3300, 1995, LOW, "3300,1995,32.1,NORMAL,amostra");
+
+  std::puts("OK: conversao ADC, histerese, setup/loop, LED, log, cadencia, rollover, CSV exato e limiares no sketch.");
 }
