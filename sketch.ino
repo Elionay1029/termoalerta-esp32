@@ -10,6 +10,18 @@ unsigned long nextReference = 0;
 bool firstSample = true;
 bool hasValidSample = false;
 bool previousAlert = false;
+termoalerta::SampleWindow window;
+
+void recordSample(unsigned long now, int temp, bool valid, bool alert) {
+  if (!window.add(temp, valid, alert)) return;
+  const int invalid = window.attempts - window.validCount;
+  if (window.validCount == 0)
+    Serial.printf("#resumo,%lu,0,%d,,,,0\n", now, invalid);
+  else
+    Serial.printf("#resumo,%lu,%d,%d,%d,%d,%d,%d\n", now, window.validCount,
+                  invalid, window.min, window.max, window.mean(), window.alertCount);
+  window = termoalerta::SampleWindow{};
+}
 }
 
 void setup() {
@@ -32,6 +44,7 @@ void loop() {
     const char* state = !hasValidSample ? "INDEFINIDO" :
                         (previousAlert ? "ALERTA" : "NORMAL");
     Serial.printf("%lu,%d,,%s,leitura_invalida\n", now, adc, state);
+    recordSample(now, 0, false, false);
     return;
   }
   const int temp = termoalerta::adcToDeciCelsius(adc);
@@ -44,4 +57,5 @@ void loop() {
                 !hasValidSample ? "inicio" : (transition ? "mudanca" : "amostra"));
   hasValidSample = true;
   previousAlert = alert;
+  recordSample(now, temp, true, alert);
 }

@@ -17,6 +17,8 @@ static int readCount = 0;
 static int sensorMode = -1;
 static int ledMode = -1;
 static std::string lastLine;
+static std::string lastSummary;
+static int summaryCount = 0;
 SerialStub Serial;
 
 void pinMode(int pin, int mode) {
@@ -43,7 +45,12 @@ int SerialStub::printf(const char* format, ...) {
   const int n = std::vsnprintf(line, sizeof line, format, args);
   va_end(args);
   assert(n > 0 && n < static_cast<int>(sizeof line));
-  lastLine = line;
+  if (std::string(line).find("#resumo,") == 0) {
+    lastSummary = line;
+    ++summaryCount;
+  } else {
+    lastLine = line;
+  }
   return n;
 }
 
@@ -102,6 +109,7 @@ int main() {
   // Limites exatos através do firmware real (ADC -> temperatura -> LED -> CSV).
   sample(800, 2323, LOW, "800,2323,34.9,NORMAL,amostra");
   sample(1300, 2335, HIGH, "1300,2335,35.0,ALERTA,mudanca");
+  assert(summaryCount == 1 && lastSummary == "#resumo,1300,9,1,150,500,332,4\n");
   sample(1800, 2323, HIGH, "1800,2323,34.9,ALERTA,amostra");
   sample(2300, 1995, HIGH, "2300,1995,32.1,ALERTA,amostra");
   sample(2800, 1984, LOW, "2800,1984,32.0,NORMAL,mudanca");
@@ -119,5 +127,11 @@ int main() {
   sample(5800, 2150, HIGH, "5800,2150,33.4,ALERTA,amostra");
   sample(6300, 1900, LOW, "6300,1900,31.2,NORMAL,mudanca");
 
+  assert(summaryCount == 2 && lastSummary == "#resumo,6300,7,3,312,364,332,4\n");
+  for (unsigned long t = 6800; t <= 11300; t += 500)
+    sample(t, -1, LOW, std::to_string(t) + ",-1,,NORMAL,leitura_invalida");
+  assert(summaryCount == 3 && lastSummary == "#resumo,11300,0,10,,,,0\n");
+  sample(11800, 4095, HIGH, "11800,4095,50.0,ALERTA,mudanca");
+  assert(summaryCount == 3);
   std::puts("OK: conversao ADC, histerese, setup/loop, LED, log, cadencia, rollover, CSV exato, limiares e tratamento de leituras invalidas no sketch.");
 }

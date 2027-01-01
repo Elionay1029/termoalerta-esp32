@@ -23,4 +23,31 @@ class ThermalPolicy {
   bool alert_ = false;
 };
 
+// Fixed, non-overlapping windows of ten actual ADC attempts; no dynamic allocation.
+class SampleWindow {
+ public:
+  bool add(int deciCelsius, bool valid, bool alert) {
+    ++attempts;
+    if (valid) {
+      if (validCount == 0 || deciCelsius < min) min = deciCelsius;
+      if (validCount == 0 || deciCelsius > max) max = deciCelsius;
+      ++validCount;
+      sum += deciCelsius;
+      if (alert) ++alertCount;
+    }
+    return attempts == 10;
+  }
+
+  int mean() const { return validCount ? (sum + validCount / 2) / validCount : 0; }
+
+  int attempts = 0;
+  int validCount = 0;
+  int alertCount = 0;
+  int min = 0;
+  int max = 0;
+
+ private:
+  int sum = 0;
+};
+
 }  // namespace termoalerta
